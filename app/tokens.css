@@ -1,0 +1,92 @@
+/*
+ * The chosen look, written by Tellop when the look-and-feel step was approved.
+ *
+ * This store app ships its own: rising water. A white page and white cards,
+ * deep sea green for words, one fresh green for the main action and for the
+ * water in the pool gauge, sea green for a second saver's water, deep blue as
+ * the second mark (the connected wallet's own part, the focus ring), pale mint
+ * panels, 24px corners, and a hairline with a soft green shadow under a card.
+ *
+ * Whole-file: Tellop rewrites this file rather than editing parts of it, so
+ * anything added here is replaced the next time the look changes. Everything
+ * else reads these names - see app/globals.css.
+ *
+ * The app is light. The .dark set below is the same theme's dark half, kept
+ * for later: nothing here or in the app turns it on, and nothing should be
+ * added that does.
+ */
+
+:root {
+  color-scheme: light;
+  --background: #ffffff;
+  --foreground: #07352f;
+  --card: #ffffff;
+  --card-foreground: #07352f;
+  --popover: #ffffff;
+  --popover-foreground: #07352f;
+  --primary: #0a8450;
+  --primary-foreground: #ffffff;
+  --secondary: #e2f6ea;
+  --secondary-foreground: #07352f;
+  --muted: #eff8f3;
+  --muted-foreground: #46625b;
+  --accent: #cdefdb;
+  --accent-foreground: #07352f;
+  --destructive: #b3261e;
+  --destructive-foreground: #ffffff;
+  --border: #d2e7dc;
+  --input: #6a9186;
+  --ring: #1d43ad;
+  --chart-1: #16a35f;
+  --chart-2: #1d43ad;
+  --chart-3: #5d9b1c;
+  --chart-4: #0d6b5c;
+  --chart-5: #4d74dd;
+  --sidebar: #f4fbf7;
+  --sidebar-foreground: #07352f;
+  --sidebar-primary: #0a8450;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #cdefdb;
+  --sidebar-accent-foreground: #07352f;
+  --sidebar-border: #d2e7dc;
+  --sidebar-ring: #1d43ad;
+  --radius: 24px;
+  --shadow: 0 0 0 1px rgba(7, 53, 47, 0.08), 0 28px 56px -32px rgba(7, 53, 47, 0.3);
+}
+
+.dark {
+  --background: #05231f;
+  --foreground: #e8f7f0;
+  --card: #0a2f29;
+  --card-foreground: #e8f7f0;
+  --popover: #0a2f29;
+  --popover-foreground: #e8f7f0;
+  --primary: #45d68f;
+  --primary-foreground: #04231c;
+  --secondary: #11403a;
+  --secondary-foreground: #e8f7f0;
+  --muted: #0e3832;
+  --muted-foreground: #a3c4b9;
+  --accent: #175245;
+  --accent-foreground: #e8f7f0;
+  --destructive: #ff8f85;
+  --destructive-foreground: #2b0806;
+  --border: #1e4b42;
+  --input: #5e8f82;
+  --ring: #8fb2ff;
+  --chart-1: #3ecf8a;
+  --chart-2: #7ea4ff;
+  --chart-3: #a3d455;
+  --chart-4: #2e9e8d;
+  --chart-5: #a9c0ff;
+  --sidebar: #082a25;
+  --sidebar-foreground: #e8f7f0;
+  --sidebar-primary: #45d68f;
+  --sidebar-primary-foreground: #04231c;
+  --sidebar-accent: #175245;
+  --sidebar-accent-foreground: #e8f7f0;
+  --sidebar-border: #1e4b42;
+  --sidebar-ring: #8fb2ff;
+  --radius: 24px;
+  --shadow: 0 0 0 1px rgba(232, 247, 240, 0.1), 0 28px 56px -32px rgba(0, 0, 0, 0.8);
+}

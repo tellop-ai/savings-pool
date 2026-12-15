@@ -1,0 +1,1637 @@
+/*
+ * How this app looks.
+ *
+ * The values live next door in `tokens.css` and `fonts.css`, which **Tellop owns and
+ * replaces whole** when the look-and-feel step is approved. Everything here reads them
+ * by name, so a new look is two files changing rather than a search through rules - and
+ * nothing here ever writes a colour, a radius, a shadow or a font family of its own.
+ *
+ * Every name ending in `-foreground` is what is legible *on* the name beside it. Use the
+ * pair; one half of it over some other colour is a pair of colours nobody checked.
+ *
+ * The imports have to be the first statements in the file: CSS puts `@import` before
+ * every rule, and a browser ignores one that comes later. `tokens.css` and `fonts.css`
+ * come first on purpose: they define the names everything below reads.
+ *
+ * ## The component kit reads the same names
+ *
+ * The pieces under `components/` are written in Tailwind's utility names - `bg-primary`,
+ * `text-muted-foreground`, `rounded-lg`. The `@theme` block below is the one place those
+ * names are joined to this app's own: `--color-primary: var(--primary)` and nothing else,
+ * so a piece of the kit is coloured by `tokens.css` exactly like a rule written by hand.
+ * There is no colour, no radius, no shadow and no font family anywhere in this file.
+ *
+ * `kit.css` beside this one is the kit's own sheet, copied in whole from the people who
+ * wrote the pieces - the open/closed states, the fade edges, the shimmer. It travels with
+ * the app so nothing has to be fetched for it, and it names none of this app's colours;
+ * every file it came from is written down in `components/PROVENANCE.json`.
+ *
+ * Two of the thirty-four names are deliberately NOT in that block under their own spelling -
+ * `--shadow` and `--radius` - and the reason is mechanical rather than stylistic. Measured:
+ * adding `--shadow: var(--shadow)` there puts `:root,:host{--shadow:var(--shadow)}` into the
+ * built stylesheet, after `tokens.css`'s real value and therefore winning over it, and a
+ * declaration that refers to itself is one CSS throws away. The shadow would silently stop
+ * existing everywhere. So both are read straight where a rule wants them -
+ * `box-shadow: var(--shadow)`, `border-radius: var(--radius)` - the way `--reading` and
+ * `--font-body` already are.
+ *
+ * That is about the two names themselves, and it is NOT the same as saying the kit's own
+ * `shadow-*` and `rounded-*` classes cannot reach this look. They can, and they do, because
+ * the names in the block are DIFFERENT names: `--shadow-sm` is not `--shadow`, so there is
+ * no self-reference and nothing is thrown away. The four small steps are pointed at this
+ * look's shadow, which is what makes a kit card carry the shadow the look chose without one
+ * line of the piece being edited. Measured in the built stylesheet: `.shadow-md` and every
+ * `shadow-sm` rule come out as `--tw-shadow: var(--shadow)`, where before the same build
+ * gave them a fixed grey of their own. `2xs` and `xs` are pointed the same way although no
+ * piece here uses one yet, so the day one does it inherits the look rather than a stranger's
+ * grey. `shadow-lg`, `shadow-xl` and up are deliberately left as they came:
+ * those are what a dialog or a menu floats on, and how far a thing floats above the page is
+ * about depth rather than about a look's own resting shadow. `shadow-(--shadow)` still works
+ * and still means the same thing; it is now the long way round for the small steps.
+ *
+ * The kit's corner sizes are derived from `--radius` under the `--radius-*` names, which
+ * collide with nothing - `xs` through `4xl`, multiples of the one chosen radius, so every
+ * `rounded-*` class in the kit is this look's corner too. A rule here that wants a smaller
+ * or a rounder corner than `var(--radius)` reads one of those steps by name -
+ * `var(--radius-xs)`, `var(--radius-4xl)` - rather than writing a size of its own, which is
+ * what keeps the sentence above true.
+ */
+
+@import "./tokens.css";
+@import "./fonts.css";
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "./kit.css";
+@import "./print.css";
+
+/*
+ * The dark half is used only when DESIGN.md records an explicit request.
+ * Its switch is pressed by the visitor, never selected by the operating system.
+ */
+@custom-variant dark (&:is(.dark *));
+
+/*
+ * The join. Every right-hand side is a name `tokens.css` or `fonts.css` defines, so this
+ * block invents nothing - it only says which utility name reaches which of this app's own.
+ *
+ * The corner sizes are multiples of the one chosen radius rather than a subtraction, so a
+ * look that asked for square corners stays square at every size instead of going negative.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --radius-xs: calc(var(--radius) * 0.4);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+  --shadow-2xs: var(--shadow);
+  --shadow-xs: var(--shadow);
+  --shadow-sm: var(--shadow);
+  --shadow-md: var(--shadow);
+  --font-sans: var(--font-body);
+  --font-heading: var(--font-display);
+}
+
+/*
+ * The starting styles, and why they are inside a layer.
+ *
+ * Everything below is what this app looks like before anybody writes a line of their own:
+ * the page, the headings, the form, the five bands. It sits in `@layer base` so that a
+ * utility class always wins over it - which is the whole reason the component kit works.
+ *
+ * A rule written OUTSIDE a layer beats every layer, so an unlayered `button { ... }` here
+ * would quietly override the kit's own Button on every screen and nothing would report it:
+ * the colours would still be this app's, and the shape, the size and the hover would not be
+ * the kit's. That is the trap this block exists to close.
+ *
+ * So: starting styles go in here. Anything a screen wants differently is a utility class or
+ * a rule of its own, and it wins.
+ *
+ * The first rule is the one default the kit is written against. A border utility with no
+ * colour of its own draws in the current text colour, which is never what a card's divider
+ * means; this is what makes it draw in `--border` instead.
+ */
+@layer base {
+  * {
+    box-sizing: border-box;
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-body);
+    font-size: var(--reading);
+    line-height: 1.55;
+  }
+
+  /*
+   * The starting page's own shape, and why it is a class rather than `body` and
+   * `main`.
+   *
+   * The narrow centred column below is what the notes demo this template ships
+   * wants. It is NOT what a screen wants, and `body` and `main` are every screen:
+   * a layer rule is beaten only by a utility somebody wrote, and `flex-1` writes
+   * `flex`, not `max-width`, while nothing writes a margin or a padding for you.
+   *
+   * Measured 2026-09-02 on a real project set up from this template, with a real
+   * look emitted into it, at 1280x800. The look step draws a person one full-width
+   * page of their own app - top bar flush to the edge, content filling what is
+   * left. Drawing that same page's markup here, `main` came out 372.8 x 505.6
+   * with `max-width: 640px` and `margin: 0 433.6px` instead of 1280 x 747; and an
+   * ordinary sidebar layout - an `<aside>` beside `<main class="flex flex-1 ...">`
+   * - put `main` at 640px with two 188px gutters of empty page around it, the
+   * whole app floating 48px below the top of the window on `body`'s padding.
+   *
+   * So the shape moved onto the page that wants it. `max-width` is the column
+   * plus its own gutters because everything here is `border-box`, which is what
+   * makes the demo land pixel for pixel where it did before.
+   *
+   * This is the same trap the `button`, `input` and `label` rules below were
+   * narrowed for. It reaches `body`, `main`, `form`, `h1` and `h2` too, and those
+   * five are what a screen is made of, so their shape lives on `.starting-page`
+   * and their colour, face and size stay here where every screen wants them.
+   */
+  .starting-page {
+    margin: 0 auto;
+    max-width: calc(40rem + 2.5rem);
+    padding: 3rem 1.25rem;
+  }
+
+  /*
+   * A heading's FACE is a starting style; its SPACING is the page's business.
+   *
+   * The face, the weight and the size stay here, so a bare `<h1>` on any screen
+   * is set in the look's display family rather than in the browser's own bold.
+   * The margins moved to the starting page for the reason `.starting-page` and
+   * the form rule above give: measured 2026-09-02, the look board draws its page
+   * head as `flex flex-col gap-1` around an `h1` and a line under it, and the
+   * same markup in the app came out 5.6px taller because a bare `h1` rule was
+   * still adding a bottom margin inside a flex column that had already said what
+   * the gap was. `h2`'s was 36px above every one of them.
+   */
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    /* The weight that face was actually shipped at - never the browser's own bold,
+       which it would have to fake for a display face that ships one weight. */
+    font-weight: var(--display-weight);
+    font-size: 1.75rem;
+    letter-spacing: -0.01em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: var(--display-weight);
+    font-size: 1.1rem;
+  }
+
+  .starting-page h1 {
+    margin-bottom: 0.35rem;
+  }
+
+  .starting-page h2 {
+    margin: 2.25rem 0 0.75rem;
+  }
+
+  .tagline {
+    margin: 0;
+    color: var(--muted-foreground);
+  }
+
+  .notes {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .notes li {
+    padding: 0.7rem 0.9rem;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--card);
+    box-shadow: var(--shadow);
+    color: var(--card-foreground);
+  }
+
+  .notes li + li {
+    margin-top: 0.5rem;
+  }
+
+  .empty {
+    color: var(--muted-foreground);
+  }
+
+  /*
+   * The starting page's form, for the same reason `.starting-page` exists above.
+   * A bottom-aligned wrapping row is what the notes demo wants; it is not what
+   * every form a screen writes wants, and `<form>` is every form. Measured: a
+   * form written `flex flex-col gap-4` still came out `flex-wrap: wrap` and
+   * `align-items: flex-end`, because those two are not what `flex-col` sets.
+   */
+  .starting-page form {
+    margin-top: 1rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    align-items: flex-end;
+  }
+
+  /*
+   * `:not([data-slot])` on these three for the reason the `button` rule below
+   * spells out: a kit piece writes utilities only for what it means to set, so a
+   * base rule reaches straight through for everything else. Measured 2026-09-02
+   * on a page holding one of every kit piece, before the scoping: the kit's own
+   * Input carried this rule's `margin-top` (4px) and its focus rule's outline
+   * width and offset (2px each, drawn by nobody only because the piece says
+   * `outline-none`); the kit's Label was `flex: 1 1 256px` and painted in
+   * `--muted-foreground` where it means to inherit the page's ink.
+   */
+  /* Only the notes demo needs a growing label in its wrapping form row.
+   * A plain label in a screen's column form must keep its content height. */
+  .starting-page > form > label:not([data-slot]) {
+    display: block;
+    flex: 1 1 16rem;
+    font-size: 0.85rem;
+    color: var(--muted-foreground);
+  }
+
+  input:not([data-slot]) {
+    margin-top: 0.25rem;
+    width: 100%;
+    padding: 0.55rem 0.7rem;
+    border: 1px solid var(--input);
+    border-radius: var(--radius);
+    background: var(--card);
+    color: var(--foreground);
+    font: inherit;
+  }
+
+  input:not([data-slot]):focus-visible,
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]):focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  .secondary {
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+  }
+
+  .panel {
+    background: var(--popover);
+    color: var(--popover-foreground);
+  }
+
+  .side {
+    background: var(--sidebar);
+    color: var(--sidebar-foreground);
+    border-right: 1px solid var(--sidebar-border);
+  }
+
+  .side .current {
+    background: var(--sidebar-primary);
+    color: var(--sidebar-primary-foreground);
+  }
+
+  .side a:hover {
+    background: var(--sidebar-accent);
+    color: var(--sidebar-accent-foreground);
+  }
+
+  .side a:focus-visible {
+    outline: 2px solid var(--sidebar-ring);
+  }
+
+  .quiet {
+    background: var(--muted);
+  }
+
+  /*
+   * The five bands are MARKS, never words.
+   *
+   * They are held to the floor a shape has to clear against a surface, which is
+   * lower than the floor words have to clear - so painting a caption in one is
+   * asking a colour to do a job it was never checked for. Measured: a band that
+   * cleared its surface as a mark came back at 2.57 against a panel, well under
+   * what words need. Fill with them; label beside them in `--foreground`.
+   */
+  .figure .one { background: var(--chart-1); }
+  .figure .two { background: var(--chart-2); }
+  .figure .three { background: var(--chart-3); }
+  .figure .four { background: var(--chart-4); }
+  .figure .five { background: var(--chart-5); }
+
+  .figure li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    color: var(--foreground);
+  }
+
+  .figure span {
+    width: 0.9rem;
+    height: 0.9rem;
+    border-radius: var(--radius-xs);
+  }
+
+  /*
+   * A plain `<button>` that nobody styled. The kit's own Button is the one to reach for -
+   * this is what the browser's grey rectangle becomes until then.
+   *
+   * `:not([data-slot])` is what holds it to that, and it was measured rather than
+   * guessed. The sentence that used to stand here - "a utility class or the kit's
+   * Button beats it from outside this layer" - is true only of a utility somebody
+   * WROTE, and the kit's quieter buttons deliberately write none: `variant="ghost"`
+   * names no background and no colour at all, because it means "take the surface you
+   * are on". So this rule reached straight through and painted every ghost button as a
+   * filled primary one, and an `outline` button - which names a background but no
+   * colour - came out with white words on a white face. The same went for every
+   * `Toggle`. Measured 2026-09-02 on the first page to use them: computed background
+   * `var(--primary)`, computed colour `var(--primary-foreground)`, on buttons whose
+   * class list carried the ghost variant correctly.
+   *
+   * Every piece of the kit marks itself with `data-slot`, so naming that is most of
+   * the fix, and a hand-written button keeps exactly the look it had.
+   *
+   * `data-slot` is not all of it, though, because two buttons in the kit are drawn by
+   * somebody else's code and carry no mark of ours. Measured 2026-09-02 with the first
+   * scoping alone in place: the month arrows on every calendar and date field - drawn
+   * by react-day-picker, styled by our own `buttonVariants({ variant: "ghost" })` -
+   * came out 28x28 filled `var(--primary)` with white marks in them, and the date
+   * field's clear cross came out 32x17.6 filled the same, inside a 16px slot. So the
+   * rule also stands aside for a button that carries any styling of its own: a class
+   * naming a corner, a background or an ink. A button nobody styled has none of those
+   * and keeps every line below; the three narrowings cost it nothing.
+   */
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"]) {
+    padding: 0.55rem 1rem;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  button:not([data-slot]):not([class*="rounded-"]):not([class*="bg-"]):not([class*="text-"])[disabled] {
+    opacity: 0.6;
+    cursor: default;
+  }
+
+  .problem {
+    flex: 1 0 100%;
+    margin: 0;
+    color: var(--destructive);
+    font-size: 0.9rem;
+  }
+
+  .problem strong {
+    padding: 0.1rem 0.4rem;
+    border-radius: var(--radius);
+    background: var(--destructive);
+    color: var(--destructive-foreground);
+  }
+
+  /*
+   * Calmer motion for people who turn it off.
+   *
+   * Every computer and phone lets a person ask for less movement on screen, and
+   * some people need it: a window that zooms in or a panel that slides across can
+   * make them feel unwell. The kit's windows, menus and pop-ups get their entrance
+   * from `tw-animate-css` (`animate-in`, `zoom-in-95`, `slide-in-from-top-2` and the
+   * rest), which moves them without asking; the side panel and the navigation
+   * menu's panels slide on a transition of their own. Only the shimmer in `kit.css`
+   * answers this question by itself.
+   *
+   * So for those people every entrance and exit keeps its fade and loses its
+   * movement: nothing slides, zooms or turns, and a window still visibly comes and
+   * goes at the moment it always did. The animation keeps running rather than being
+   * switched off, on purpose: a kit window waits for its closing animation to end
+   * before it leaves, and a fade that still ends is what keeps opening and closing
+   * exactly as reliable as before. A fade is not movement; it stays.
+   *
+   * `!important` is how a starting style reaches past a utility, and this is the
+   * only place this file uses it. Inside a layer it counts the other way round: an
+   * important rule in `base` beats even an important utility. That is the point - a
+   * person who asked for stillness asked for it on every screen.
+   *
+   * Two pieces still move: the drawer and the toast. Both are pulled by a finger
+   * and work out their own position as they go, so holding them still is a change
+   * to make in the screen that uses them, not a line here. Spinners and skeletons
+   * are each screen's own choice too: `motion-reduce:animate-none` stops one, as
+   * `loading.jsx` does, and words beside it keep saying what is happening. Never
+   * hide a thing here to stop it moving; stop the movement.
+   */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      --tw-enter-translate-x: 0 !important;
+      --tw-enter-translate-y: 0 !important;
+      --tw-enter-scale: 1 !important;
+      --tw-enter-rotate: 0 !important;
+      --tw-exit-translate-x: 0 !important;
+      --tw-exit-translate-y: 0 !important;
+      --tw-exit-scale: 1 !important;
+      --tw-exit-rotate: 0 !important;
+    }
+
+    /*
+     * The side panel and the navigation menu's panels rest where they open and
+     * only start a little to one side. Holding them at rest while they come and go
+     * leaves the fade they already carry.
+     */
+    [data-slot="sheet-content"]:is([data-starting-style], [data-ending-style]),
+    [data-slot="navigation-menu-content"]:is([data-starting-style], [data-ending-style]) {
+      translate: none !important;
+    }
+
+    /*
+     * The navigation menu's pop-up and the autocomplete list zoom on a transition
+     * of their own while they come and go. No kit piece rests at a size other than
+     * its own, so holding every coming and going at its size moves nothing at rest.
+     */
+    :is([data-starting-style], [data-ending-style]) {
+      scale: none !important;
+    }
+  }
+}
+
+/*
+ * The savings pool's page (`app/page.tsx` and the `pool-*` files beside it).
+ *
+ * The look is rising water. A white page, white cards to work in, the example
+ * on a flat panel of pale mint, deep sea green words, one fresh green for the
+ * main button and for the water, and deep blue as the second mark: it marks
+ * the connected wallet's own part of the pool, and focus. The one shape of the
+ * page is the pool gauge: a tank whose water stands as high as one share is
+ * worth.
+ *
+ * Outside every layer on purpose, so these rules beat the kit's utilities for
+ * what they set. Each one sets only surfaces, shapes, type and spacing, never
+ * a focus, disabled or invalid look, so the kit keeps those. Every colour,
+ * corner and shadow below reads a name from `tokens.css`, and words sit only
+ * on the surface their `-foreground` name was made for. A chart name colours a
+ * mark, never a word. Only two weights of the words' face ship (400 and 700),
+ * so nothing here asks for another.
+ *
+ * Where a part's own shape depends on the room it is given (a card stands in
+ * a narrow column in one state and across the page in another), the rule asks
+ * the part's own box with `@container`, not the window.
+ */
+
+/*
+ * The page: one column on a phone and on a narrow window. From 70rem, twelve
+ * columns (below that the first tank's card is too narrow to stand beside the
+ * opening). The opening
+ * words take five and the first tank stands beside them in seven. Which card
+ * holds that tank follows `data-pool` on the page:
+ *
+ *   waiting (not published)        published
+ *   opening  | example             opening | the pool
+ *   how to publish | wallet        wallet (whole width)
+ *   how to publish | how it works  owner (whole width)
+ *                                  example (whole width)
+ *                                  how it works (whole width)
+ *
+ * The parts stand in the page in that same order, so reading order and tab
+ * order are the order seen.
+ */
+.pool-page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 1.5rem;
+  min-height: 100dvh;
+  padding: 1.5rem max(1.25rem, 3vw, calc(50% - 39rem)) 4rem;
+  background: var(--background);
+}
+
+@media (min-width: 70rem) {
+  .pool-page {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 2rem;
+    padding-top: 3rem;
+  }
+
+  .pool-page > * {
+    grid-column: 1 / -1;
+  }
+
+  /* The opening stands above the middle of the example's card, so the name is high on the first screen at every width. */
+  .pool-page > .pool-opening {
+    grid-column: 1 / 6;
+    align-self: center;
+    padding-bottom: 6rem;
+  }
+
+  /* Beside the pool's own card it keeps to the top: that card grows as the pool is read, and the name must not move. */
+  .pool-page[data-pool="published"] > .pool-opening {
+    align-self: start;
+    padding-block: 3rem 0;
+  }
+
+  /* Not published: the example beside the opening; under them the guide, with the wallet and the steps down its side. */
+  .pool-page[data-pool="waiting"] {
+    grid-template-rows: auto auto 1fr;
+  }
+
+  .pool-page[data-pool="waiting"] > .pool-example {
+    grid-column: 6 / -1;
+  }
+
+  .pool-page[data-pool="waiting"] > .pool-pool {
+    grid-column: 1 / 8;
+    grid-row: span 2;
+    align-self: start;
+  }
+
+  .pool-page[data-pool="waiting"] > .pool-wallet,
+  .pool-page[data-pool="waiting"] > .pool-how {
+    grid-column: 8 / -1;
+    align-self: start;
+  }
+
+  /* Published: the pool's own tank beside the opening; everything after it takes the whole width. */
+  .pool-page[data-pool="published"] > .pool-pool {
+    grid-column: 6 / -1;
+    align-self: start;
+  }
+
+  /*
+   * A wallet that is not connected yet, and the owner's card, are bands across the page that take the page's own
+   * twelve columns: their words stand under the opening, and what to do stands under the pool's card, on its edge.
+   */
+  .pool-page[data-pool="published"] > .pool-wallet:not([data-wallet="connected"]),
+  .pool-page[data-pool="published"] > .pool-owner {
+    display: grid;
+    grid-template-columns: subgrid;
+    column-gap: 2rem;
+    align-items: start;
+  }
+
+  .pool-page[data-pool="published"] > .pool-wallet:not([data-wallet="connected"]) > [data-slot="card-header"],
+  .pool-page[data-pool="published"] > .pool-owner > [data-slot="card-header"] {
+    grid-column: 1 / 6;
+  }
+
+  .pool-page[data-pool="published"] > .pool-wallet:not([data-wallet="connected"]) > [data-slot="card-content"],
+  .pool-page[data-pool="published"] > .pool-owner > [data-slot="card-content"] {
+    grid-column: 6 / -1;
+  }
+}
+
+/* The kit sets a button and a badge at a weight between the two that ship; the heavier one keeps them clear. */
+.pool-page [data-slot="button"],
+.pool-page [data-slot="badge"] {
+  font-weight: 700;
+}
+
+/* The opening: the test network first, then the name, then one line each on what the app is and what a reward does. */
+.pool-opening {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
+  padding-block: 0.5rem;
+}
+
+.pool-opening-network {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin: 0;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+.pool-title {
+  font-size: clamp(3.25rem, 1.75rem + 6.2vw, 6.75rem);
+  line-height: var(--display-leading);
+  letter-spacing: calc(var(--display-tracking) * 1em);
+  text-wrap: balance;
+}
+
+.pool-lead {
+  margin: 0;
+  max-width: 30rem;
+  font-size: clamp(1.1875rem, 1rem + 0.7vw, 1.5rem);
+  font-weight: 700;
+  line-height: 1.3;
+  text-wrap: pretty;
+}
+
+.pool-intro {
+  margin: 0;
+  max-width: 30rem;
+  color: var(--muted-foreground);
+  font-size: 1.0625rem;
+  text-wrap: pretty;
+}
+
+/* Every card on the page: roomier than the kit's default, on the look's own shadow. */
+.pool-card {
+  --card-spacing: calc(var(--spacing) * 5);
+  box-shadow: var(--shadow);
+  font-size: 0.9375rem;
+}
+
+@media (min-width: 40rem) {
+  .pool-card {
+    --card-spacing: calc(var(--spacing) * 7);
+  }
+}
+
+/* Running words keep a measure a person can read, however wide their card is. Figures, rows and forms take the width. */
+.pool-card [data-slot="card-description"] {
+  max-width: 32em;
+  font-size: 0.9375rem;
+  text-wrap: pretty;
+}
+
+.pool-card-heading {
+  font-size: 1.5rem;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+/* A smaller heading inside a card: a form, a moment of the example, the saver's figures. */
+.pool-part-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.1875rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* A quiet line: a note under a figure, a hint, what a button waits for. */
+.pool-small {
+  margin: 0;
+  max-width: 31em;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* A small quiet button ("Read again", "Copy the address"): a little taller than the kit's small size, and a thumb's height on a phone. */
+.pool-quiet-action {
+  height: 2rem;
+  padding-inline: 0.875rem;
+}
+
+@media (max-width: 39.9375rem) {
+  .pool-quiet-action {
+    height: 2.5rem;
+    padding-inline: 1rem;
+    font-size: 0.875rem;
+  }
+}
+
+.pool-wait-line {
+  margin-top: 0.5rem;
+}
+
+/* A line that says something is being found out, with a still mark in the water's colour. */
+.pool-status {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  margin: 0;
+  color: var(--muted-foreground);
+}
+
+.pool-status::before {
+  content: "";
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: var(--radius-4xl);
+  background: var(--chart-1);
+}
+
+/*
+ * A state told in words, on a soft panel: something the page waits for, why a
+ * form rests, an empty pool. One that waits on the person sits on the accent;
+ * a refusal is edged and tinted with the refusal colour and keeps its words in
+ * that colour.
+ */
+.pool-note {
+  margin: 0;
+  max-width: 34em;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+div.pool-note {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.pool-note[data-tone="waits"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.pool-note[data-tone="refused"] {
+  border: 1px solid color-mix(in oklab, var(--destructive) 45%, var(--card));
+  background: color-mix(in oklab, var(--destructive) 7%, var(--card));
+  color: var(--card-foreground);
+}
+
+/* A link in the words. It is not a kit piece, so its focus ring is drawn here. */
+.pool-link {
+  border-radius: var(--radius-xs);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25rem;
+}
+
+.pool-link:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* On a phone the link is as tall as a thumb needs, with a little room for its focus ring at the sides. */
+@media (max-width: 39.9375rem) {
+  .pool-link {
+    display: inline-block;
+    margin-inline: -0.375rem;
+    padding: 0.625rem 0.375rem;
+  }
+}
+
+.pool-link:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+/*
+ * The pool gauge (`pool-gauge.tsx`): a tank with an open top. Ink walls, soft
+ * lower corners, a faint measuring line at every sixth of its height. The
+ * drawing inside stretches to the tank's box; every shape in it is placed by
+ * its own attributes, and only coloured here.
+ */
+.pool-gauge {
+  height: 11rem;
+  overflow: hidden;
+  border: 3px solid var(--foreground);
+  border-top: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+  background:
+    repeating-linear-gradient(to top, var(--border) 0, var(--border) 1px, var(--card) 1px, var(--card) calc(100% / 6)) var(--card);
+}
+
+.pool-pool .pool-gauge {
+  height: 13rem;
+}
+
+/* The example's two tanks stand side by side at every width: lower in a narrow card, taller on a wide window. */
+.pool-example .pool-gauge {
+  height: 9rem;
+}
+
+@container (min-width: 34rem) {
+  .pool-example .pool-gauge {
+    height: 11rem;
+  }
+}
+
+@media (min-width: 70rem) {
+  .pool-example .pool-gauge {
+    height: 14rem;
+  }
+}
+
+/* The drawing reaches a pixel under each wall, so no line of the tank's ground shows beside the water. */
+.pool-gauge-water {
+  display: block;
+  width: calc(100% + 2px);
+  height: 100%;
+  margin-inline: -1px;
+}
+
+/*
+ * A column of water. The savers' are green: the first mark, and for the example's second saver the sea green.
+ * The connected wallet's own part is the only column in the second mark's deep blue.
+ */
+.pool-gauge-part {
+  transition: x 0.6s ease, y 0.6s ease, width 0.6s ease, height 0.6s ease;
+}
+
+.pool-gauge-part[data-part="one"] {
+  fill: var(--chart-1);
+}
+
+.pool-gauge-part[data-part="two"] {
+  fill: var(--chart-4);
+}
+
+.pool-gauge-part[data-part="yours"] {
+  fill: var(--chart-2);
+}
+
+.pool-gauge-gap {
+  fill: var(--card);
+}
+
+/* What a reward added: the water above the dashed line, washed lighter. */
+.pool-gauge-reward {
+  fill: var(--card);
+  fill-opacity: 0.5;
+}
+
+.pool-gauge-surface {
+  fill: var(--foreground);
+}
+
+.pool-gauge-gap,
+.pool-gauge-reward,
+.pool-gauge-surface {
+  transition: y 0.6s ease, height 0.6s ease;
+}
+
+/* The dashed line at 1 test XLM a share: ink over the empty tank, the card's white over water. */
+.pool-gauge-start {
+  stroke: var(--foreground);
+  stroke-width: 2;
+  stroke-dasharray: 6 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.pool-gauge-start[data-over="water"] {
+  stroke: var(--card);
+}
+
+/* The water rises once from the floor when a tank is first drawn. */
+.pool-gauge-rise {
+  transform-box: view-box;
+  transform-origin: 50% 100%;
+  animation: pool-gauge-rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes pool-gauge-rise {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pool-gauge-rise {
+    animation: none;
+  }
+
+  .pool-gauge-part,
+  .pool-gauge-gap,
+  .pool-gauge-reward,
+  .pool-gauge-surface {
+    transition: none;
+  }
+}
+
+/* A small mark beside a line of words: a column's colour, the dashed line, or the water a reward added. */
+.pool-swatch {
+  flex: none;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: var(--radius-xs);
+}
+
+.pool-swatch[data-saver="one"] {
+  background: var(--chart-1);
+}
+
+.pool-swatch[data-saver="two"] {
+  background: var(--chart-4);
+}
+
+.pool-swatch[data-saver="yours"] {
+  background: var(--chart-2);
+}
+
+/* The water above the dashed line as the tank draws it: the surface line, the washed band, the water under it. */
+.pool-swatch[data-saver="reward"] {
+  box-sizing: border-box;
+  border-top: 2px solid var(--foreground);
+  border-radius: 0;
+  background: linear-gradient(to bottom, color-mix(in oklab, var(--chart-1) 50%, var(--card)) 60%, var(--chart-1) 60%);
+}
+
+.pool-swatch[data-saver="start"] {
+  width: 1.25rem;
+  height: 0;
+  border-top: 2px dashed var(--foreground);
+  border-radius: 0;
+}
+
+/* What the tank's marks mean and what the tank measures, in one wrapping row under it. */
+.pool-gauge-key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.pool-gauge-key li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  max-width: 31em;
+}
+
+/* A mark sits on the first line of its words, also when they wrap. */
+.pool-gauge-key .pool-swatch {
+  align-self: flex-start;
+  margin-top: 0.375rem;
+}
+
+.pool-gauge-key .pool-swatch[data-saver="start"] {
+  margin-top: 0.5625rem;
+}
+
+/* What one share is worth: a quiet label over the figure. The pool's own card sets it largest. */
+.pool-worth {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.pool-worth-label {
+  flex-basis: 100%;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+}
+
+/* How much one share rose, beside the figure it rose to: the one place the example says "it rose" at a glance. */
+.pool-rise {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1875rem 0.625rem 0.1875rem 0.4375rem;
+  border-radius: var(--radius-4xl);
+  background: var(--primary);
+  color: var(--primary-foreground);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.pool-rise svg {
+  flex: none;
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.pool-worth-number {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 1.3rem + 1.4vw, 2.375rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  overflow-wrap: anywhere;
+}
+
+.pool-worth[data-size="main"] .pool-worth-number {
+  font-size: clamp(2.25rem, 1.5rem + 3vw, 3.75rem);
+}
+
+/* Label and figure pairs, ruled like a statement: the label on the left, the figure on the right in steady digits. */
+.pool-figures {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  margin: 0;
+}
+
+.pool-figures dt,
+.pool-figures dd {
+  margin: 0;
+  padding-block: 0.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.pool-figures dt {
+  color: var(--muted-foreground);
+}
+
+.pool-figures dd {
+  padding-inline-start: 1rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The example stands on the soft panel, flat: it is the picture to look at, and the white cards are the ones to work
+ * in. Its tanks keep the card's white for their air, so the water reads against it.
+ */
+.pool-example {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  box-shadow: none;
+}
+
+.pool-example [data-slot="badge"] {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.pool-example-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  container-type: inline-size;
+}
+
+/*
+ * Two moments side by side at every width, before and after the reward, with an arrow from one to the other. Each
+ * moment's five rows (its title, its figure, its tank, its sums, its savers) are the pair's own rows (`subgrid`), so
+ * the two tanks stand level however the words above them wrap.
+ */
+.pool-moments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  grid-template-rows: repeat(5, auto);
+  gap: 0.75rem 0.5rem;
+}
+
+.pool-moment {
+  display: grid;
+  grid-row: 1 / span 5;
+  grid-template-rows: subgrid;
+  min-width: 0;
+}
+
+.pool-moment[data-stage="before"] {
+  grid-column: 1;
+}
+
+.pool-moment[data-stage="after"] {
+  grid-column: 3;
+}
+
+/* The arrow stands in the tanks' row, beside their middle. */
+.pool-moments-arrow {
+  box-sizing: border-box;
+  grid-column: 2;
+  grid-row: 3;
+  align-self: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0.25rem;
+  border-radius: var(--radius-4xl);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* In a narrow card the moment's words are set smaller, and each sum stands under its label. */
+.pool-moment .pool-part-title {
+  font-size: 1rem;
+  text-wrap: balance;
+}
+
+.pool-moment .pool-worth-label {
+  font-size: 0.8125rem;
+}
+
+.pool-moment .pool-worth-number {
+  font-size: clamp(1.125rem, 6.6cqi, 2.375rem);
+}
+
+.pool-moment .pool-figures {
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  font-size: 0.875rem;
+}
+
+.pool-moment .pool-figures dt {
+  padding-bottom: 0;
+}
+
+.pool-moment .pool-figures dd {
+  padding-top: 0;
+  padding-inline-start: 0;
+  border-top: 0;
+  text-align: start;
+}
+
+.pool-example-savers {
+  display: flex;
+  flex-direction: column;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.8125rem;
+}
+
+.pool-example-savers li {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+@container (min-width: 34rem) {
+  .pool-moments {
+    column-gap: 1rem;
+  }
+
+  .pool-moments-arrow {
+    width: 2.25rem;
+    height: 2.25rem;
+    padding: 0.5rem;
+  }
+
+  .pool-moment .pool-part-title {
+    font-size: 1.1875rem;
+  }
+
+  .pool-moment .pool-worth-label {
+    font-size: 0.875rem;
+  }
+
+  /* Label on the left, sum on the right, ruled, as in the pool's own card. */
+  .pool-moment .pool-figures {
+    grid-template-columns: minmax(0, 1fr) auto;
+    font-size: inherit;
+  }
+
+  .pool-moment .pool-figures dt {
+    padding-bottom: 0.5rem;
+  }
+
+  .pool-moment .pool-figures dd {
+    padding-top: 0.5rem;
+    padding-inline-start: 1rem;
+    border-top: 1px solid var(--border);
+    text-align: end;
+  }
+
+  .pool-example-savers {
+    font-size: inherit;
+  }
+
+  .pool-example-savers li {
+    gap: 0.625rem;
+  }
+}
+
+/* The hairlines of the example's sums stand on the soft panel, so they take the ink, thinned. */
+.pool-example .pool-figures dt,
+.pool-example .pool-figures dd {
+  border-color: color-mix(in oklab, var(--secondary-foreground) 16%, var(--secondary));
+}
+
+.pool-example-lesson {
+  margin: 0;
+  max-width: 32em;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  text-wrap: pretty;
+}
+
+/* The pool's card. */
+.pool-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pool-card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+}
+
+.pool-card-foot .pool-small {
+  flex: 1 1 16rem;
+}
+
+/*
+ * Before publishing: the four values as four numbered rows in the contract's
+ * order, each under the name Tellop's Stellar page draws for it. The name is
+ * a small heading on one line with the row's number; only the copy button
+ * looks like a button.
+ */
+.pool-guide {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.pool-guide-intro {
+  margin: 0;
+  max-width: 32em;
+  font-size: 1rem;
+  text-wrap: pretty;
+}
+
+.pool-guide-values {
+  counter-reset: pool-value;
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pool-guide-values li {
+  counter-increment: pool-value;
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.25rem 0.75rem;
+  padding-block: 1rem;
+  border-top: 1px solid var(--border);
+}
+
+.pool-guide-values li:last-child {
+  border-bottom: 1px solid var(--border);
+}
+
+.pool-guide-values li > * {
+  grid-column: 2;
+}
+
+/* The row's number, on one line with the value's name. */
+.pool-guide-values li::before {
+  content: counter(pool-value);
+  grid-column: 1;
+  grid-row: 1;
+  color: var(--muted-foreground);
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--display-weight);
+  line-height: 1.3;
+}
+
+.pool-guide-name {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.0625rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.015em;
+  line-height: 1.3;
+}
+
+.pool-guide-words {
+  margin: 0;
+  max-width: 32em;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+/* The test money's address with its copy button: side by side where there is room, the button under it where not. */
+.pool-guide-copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem 0.75rem;
+  margin-top: 0.375rem;
+}
+
+/* The address, whole, on the soft panel: one tap selects all of it. */
+.pool-address {
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border: 1px dashed var(--input);
+  border-radius: var(--radius-sm);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  /* It has no space to break at: where it must take two lines, it breaks anywhere and the lines come out even. */
+  word-break: break-all;
+  text-wrap: balance;
+  user-select: all;
+}
+
+/*
+ * The wallet card. What a connected wallet holds stands beside what it can do
+ * where the card is wide enough; the two forms stand side by side where their
+ * own room allows.
+ */
+.pool-wallet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  container-type: inline-size;
+}
+
+.pool-wallet-state {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+}
+
+.pool-wallet-connected {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.5rem;
+}
+
+.pool-wallet-own {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.pool-wallet-acts {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+@container (min-width: 52rem) {
+  .pool-wallet-connected {
+    grid-template-columns: minmax(0, 17rem) minmax(0, 1fr);
+    align-items: start;
+    gap: 2rem;
+  }
+}
+
+/* The saver's part: the figures across the top, the two forms under them. */
+.pool-saver {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+/* The connected wallet's shares and their worth, as the two figures a saver looks for. */
+.pool-yours {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.875rem;
+  padding: 1.125rem 1.25rem;
+  border-radius: var(--radius);
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.pool-yours .pool-figures {
+  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.pool-yours .pool-figures dt,
+.pool-yours .pool-figures dd {
+  padding: 0;
+  border: 0;
+  text-align: start;
+}
+
+.pool-yours .pool-figures dd {
+  margin-bottom: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+@container (min-width: 36rem) {
+  .pool-saver {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pool-saver > .pool-yours {
+    grid-column: 1 / -1;
+  }
+
+  /* Each label over its figure, the two pairs side by side. */
+  .pool-yours .pool-figures {
+    grid-auto-flow: column;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    column-gap: 1.5rem;
+  }
+
+  .pool-yours .pool-figures dd {
+    margin-bottom: 0;
+  }
+}
+
+/* A form: one typed number, its hint, its buttons and how the press ended, in a tile of its own. */
+.pool-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  min-width: 0;
+  padding: 1.25rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+.pool-form [data-slot="input"] {
+  height: 2.75rem;
+  padding-inline: 1rem;
+  background: var(--card);
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.pool-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.625rem;
+}
+
+/* A wallet button: tall enough for a thumb. */
+.pool-action {
+  height: 2.75rem;
+  padding-inline: 1.25rem;
+  font-size: 0.9375rem;
+}
+
+/* How a press ended: done on the accent, still on its way in the quiet colour, a failure in the refusal colour. */
+.pool-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+}
+
+.pool-outcome-words {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+}
+
+.pool-outcome-words svg {
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.0625rem;
+}
+
+.pool-outcome[data-look="done"] .pool-outcome-words {
+  padding: 0.5rem 0.875rem;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-weight: 700;
+}
+
+.pool-outcome[data-look="pending"] .pool-outcome-words {
+  color: var(--muted-foreground);
+}
+
+/* The owner's card stands on the soft panel, so it reads apart from the wallet card; its form needs no tile of its own. */
+.pool-owner {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+}
+
+.pool-owner .pool-form {
+  max-width: 30rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.pool-owner .pool-note {
+  background: var(--card);
+  color: var(--card-foreground);
+}
+
+/* How it works: three steps, each numbered by the stylesheet in a round accent mark, on the quiet panel. */
+.pool-how {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-xl);
+  background: var(--muted);
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  container-type: inline-size;
+}
+
+.pool-steps {
+  counter-reset: pool-step;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (min-width: 44rem) {
+  .pool-steps {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2rem;
+  }
+}
+
+.pool-step {
+  counter-increment: pool-step;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: 0.875rem;
+  row-gap: 0.125rem;
+  align-content: start;
+  align-items: start;
+}
+
+.pool-step::before {
+  content: counter(pool-step);
+  grid-row: 1 / span 2;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-4xl);
+  background: var(--accent);
+  color: var(--accent-foreground);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+}
+
+.pool-step-title {
+  margin: 0;
+  padding-top: 0.375rem;
+  font-weight: 700;
+}
+
+.pool-step-words {
+  grid-column: 2;
+  margin: 0;
+  max-width: 32em;
+  color: var(--muted-foreground);
+}
+
+/* The quiet lines that close the page: what the pool is built on, and how a published pool rounds. */
+.pool-how-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
